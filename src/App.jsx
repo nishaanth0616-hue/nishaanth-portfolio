@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Film } from "./Film";
 import { Mark } from "./icons";
 import { SocialIcons } from "./components/ui/SocialIcons";
-import { useInView, useParallax } from "./hooks";
+import { useInView } from "./hooks";
 import {
   categories,
   contact,
@@ -182,7 +182,7 @@ function Profile() {
 }
 
 function Expertise() {
-  const [ref, shown] = useInView(0.12);
+  const [ref, shown] = useInView(0.05);
 
   return (
     <section className={`section${shown ? " is-in" : ""}`} id="expertise" ref={ref}>
@@ -219,16 +219,12 @@ function Expertise() {
 
 function Environment() {
   const [ref, shown] = useInView(0.2);
-  const shiftRef = useParallax();
 
   return (
     <section
       className={`environment${shown ? " is-in" : ""}`}
       id="screen"
-      ref={(node) => {
-        ref.current = node;
-        shiftRef.current = node;
-      }}
+      ref={ref}
       aria-labelledby="screen-title"
     >
       <div className="env-media">

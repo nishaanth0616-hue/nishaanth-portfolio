@@ -8,10 +8,32 @@ export function Film({ src, label, className }) {
     const video = ref.current;
     if (!video) return;
     video.muted = true;
-    const play = video.play();
-    if (play && typeof play.catch === "function") {
-      play.catch(() => {});
+
+    const tryPlay = () => {
+      const play = video.play();
+      if (play && typeof play.catch === "function") {
+        play.catch(() => {});
+      }
+    };
+
+    if (typeof IntersectionObserver === "undefined") {
+      tryPlay();
+      return;
     }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          tryPlay();
+        } else {
+          video.pause();
+        }
+      },
+      { rootMargin: "200px 0px" }
+    );
+    observer.observe(video);
+
+    return () => observer.disconnect();
   }, []);
 
   if (failed) {
