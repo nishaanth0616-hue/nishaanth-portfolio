@@ -21,7 +21,14 @@ function Nav() {
   const [active, setActive] = useState("home");
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
+    const onScroll = () => {
+      const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+      document.documentElement.style.setProperty(
+        "--scroll-progress",
+        `${scrollable > 0 ? (window.scrollY / scrollable) * 100 : 0}%`
+      );
+      setScrolled(window.scrollY > 8);
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -114,7 +121,7 @@ function Hero() {
       </div>
       <div className="wrap">
         <div className="hero-copy">
-          <p className="eyebrow reveal d1">Available for new ideas</p>
+          <p className="eyebrow reveal d1">Curiosity turns ideas into possibilities.</p>
           <h1 className="reveal d2">
             <span>Not Just Building.</span>
             <span>Creating Possibilities.</span>
@@ -149,11 +156,11 @@ function Profile() {
   const [ref, shown] = useInView();
 
   return (
-    <section className={`section${shown ? " is-in" : ""}`} id="profile" ref={ref}>
+    <section className={`section${shown ? " is-in" : ""}`} id="profile" ref={ref} aria-labelledby="profile-title">
       <div className="profile-grid">
         <div className="rise">
           <p className="kicker">01 — The Person</p>
-          <h2>More than lines of code.</h2>
+          <h2 id="profile-title">More than lines of code.</h2>
           <div className="prose">
             {profile.map((paragraph) => (
               <p key={paragraph}>{paragraph}</p>
@@ -168,7 +175,7 @@ function Profile() {
           <figcaption>The workspace</figcaption>
         </figure>
       </div>
-      <div className="statements">
+        <div className="statements">
         {statements.map((item) => (
           <article className="rise" key={item.index}>
             <p className="kicker">{item.index}</p>
@@ -415,6 +422,7 @@ function Footer() {
 export default function App() {
   return (
     <>
+      <div className="scroll-progress" aria-hidden="true"><span /></div>
       <Nav />
       <main>
         <Hero />
