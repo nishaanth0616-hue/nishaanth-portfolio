@@ -2,7 +2,12 @@ import { useEffect, useState } from "react";
 import { Film } from "./Film";
 import { Mark } from "./icons";
 import { SocialIcons } from "./components/ui/SocialIcons";
-import { useInView } from "./hooks";
+import {
+  useActiveSection,
+  useInView,
+  useInteractivePointer,
+  useScrollAnimations,
+} from "./hooks";
 import {
   categories,
   contact,
@@ -15,40 +20,18 @@ import {
 
 const signals = ["Python", "SQL", "Web", "AI"];
 
-function Nav() {
+const sectionIds = ["home", "profile", "expertise", "screen", "work", "journey", "contact"];
+
+function Nav({ active }) {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
-  const [active, setActive] = useState("home");
+  const navActive = active === "screen" ? "expertise" : active;
 
   useEffect(() => {
-    const onScroll = () => {
-      const scrollable = document.documentElement.scrollHeight - window.innerHeight;
-      document.documentElement.style.setProperty(
-        "--scroll-progress",
-        `${scrollable > 0 ? (window.scrollY / scrollable) * 100 : 0}%`
-      );
-      setScrolled(window.scrollY > 8);
-    };
+    const onScroll = () => setScrolled(window.scrollY > 8);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  useEffect(() => {
-    const nodes = nav
-      .map((item) => document.getElementById(item.id))
-      .filter(Boolean);
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-        if (visible) setActive(visible.target.id);
-      },
-      { rootMargin: "-42% 0px -48% 0px", threshold: [0.05, 0.2, 0.45] }
-    );
-    nodes.forEach((node) => observer.observe(node));
-    return () => observer.disconnect();
   }, []);
 
   useEffect(() => {
@@ -79,7 +62,7 @@ function Nav() {
             <a
               key={item.id}
               href={item.href}
-              aria-current={active === item.id ? "page" : undefined}
+              aria-current={navActive === item.id ? "page" : undefined}
             >
               {item.label}
             </a>
@@ -201,6 +184,9 @@ function Expertise() {
             A growing collection of technologies I use to experiment, develop and create.
           </p>
         </div>
+        <div className="toolkit-progress" aria-hidden="true">
+          <span />
+        </div>
       </div>
       <div className="toolkit">
         {categories.map((category) => (
@@ -234,13 +220,15 @@ function Environment() {
       ref={ref}
       aria-labelledby="screen-title"
     >
-      <div className="env-media">
-        <Film
-          src="/media/screen.mp4"
-          label="Dual-screen development setup in a dark room with blue light"
-        />
+      <div className="screen-aperture" aria-hidden="true">
+        <div className="env-media">
+          <Film
+            src="/media/screen.mp4"
+            label="Dual-screen development setup in a dark room with blue light"
+          />
+        </div>
+        <div className="env-shade" />
       </div>
-      <div className="env-shade" />
       <div className="wrap env-copy">
         <div className="glass rise">
           <p className="kicker">03 — Behind the screen</p>
@@ -292,7 +280,7 @@ function Work() {
             </div>
             <div className="project-visual" aria-hidden="true">
               <span>{project.index}</span>
-              <strong>{project.name}</strong>
+              <strong className="project-word">{project.name}</strong>
             </div>
           </article>
         ))}
@@ -316,17 +304,22 @@ function Journey() {
             internships, hackathons, and real-world projects.
           </p>
         </div>
-        <ol className="chapters">
-          {journey.map((chapter) => (
-            <li className="rise" key={chapter.index}>
-              <span>{chapter.index}</span>
-              <div>
-                <h3>{chapter.title}</h3>
-                <p>{chapter.text}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
+        <div className="chapters-wrap">
+          <span className="timeline-track" aria-hidden="true">
+            <span className="timeline-fill" />
+          </span>
+          <ol className="chapters">
+            {journey.map((chapter) => (
+              <li className="rise" key={chapter.index}>
+                <span>{chapter.index}</span>
+                <div>
+                  <h3>{chapter.title}</h3>
+                  <p>{chapter.text}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
       </div>
     </section>
   );
@@ -420,10 +413,14 @@ function Footer() {
 }
 
 export default function App() {
+  const active = useActiveSection(sectionIds);
+  useScrollAnimations();
+  useInteractivePointer();
+
   return (
     <>
       <div className="scroll-progress" aria-hidden="true"><span /></div>
-      <Nav />
+      <Nav active={active} />
       <main>
         <Hero />
         <div className="wrap">
