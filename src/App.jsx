@@ -142,7 +142,7 @@ function Hero() {
     <section className="hero" id="home">
       <div className="hero-bg" aria-hidden="true">
         <Film
-          src="/media/fashion.mp4"
+          src={`${import.meta.env.BASE_URL}media/fashion.mp4`}
           label="Nishaanth walking in a red blazer"
           className="hero-bg-video"
         />
@@ -197,7 +197,7 @@ function Profile() {
         </div>
         <figure className="workspace rise delay">
           <Film
-            src="/media/workspace.mp4"
+            src={`${import.meta.env.BASE_URL}media/workspace.mp4`}
             label="A dark developer workspace with Nishaanth at the computer"
           />
           <figcaption><span className="status-dot" /> The workspace <span className="frame-label">01 / IN FOCUS</span></figcaption>
@@ -268,7 +268,7 @@ function Environment() {
       <div className="screen-aperture" aria-hidden="true">
         <div className="env-media">
           <Film
-            src="/media/screen.mp4"
+            src={`${import.meta.env.BASE_URL}media/screen.mp4`}
             label="Dual-screen development setup in a dark room with blue light"
           />
         </div>
