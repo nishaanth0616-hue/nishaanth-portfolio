@@ -161,6 +161,8 @@ export const projects = [
   {
     index: "01",
     name: "CafeSpot",
+    overview: "CafeSpot brings menu discovery and online ordering into one digital cafe experience. Visitors can browse the offerings and move from finding something they like to placing an order.",
+    features: ["Menu discovery", "Online ordering"],
     category: "Web Application",
     url: "https://cafe-spot.netlify.app/",
     description:
@@ -169,6 +171,8 @@ export const projects = [
   {
     index: "02",
     name: "E-Commerce Store",
+    overview: "A storefront centered on discovering products and moving through the shopping cart workflow, with a responsive interface for different screen sizes.",
+    features: ["Product discovery", "Cart workflows"],
     category: "Web Application",
     url: "https://e-commerce-116.netlify.app/",
     description:
@@ -177,6 +181,8 @@ export const projects = [
   {
     index: "03",
     name: "SplitNest",
+    overview: "SplitNest brings shared expenses and bill splitting together, helping groups keep their finances organized and understand the costs they share.",
+    features: ["Shared expenses", "Bill splitting"],
     category: "Web Application",
     url: "https://split-nest.netlify.app/",
     description:

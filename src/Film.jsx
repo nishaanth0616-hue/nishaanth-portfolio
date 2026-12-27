@@ -8,33 +8,39 @@ export function Film({ src, label, className }) {
     const video = ref.current;
     if (!video) return;
     video.muted = true;
+    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let inView = false;
 
-    const tryPlay = () => {
+    const syncPlayback = () => {
+      if (!inView || preference.matches || document.hidden) {
+        video.pause();
+        return;
+      }
       const play = video.play();
       if (play && typeof play.catch === "function") {
         play.catch(() => {});
       }
     };
 
-    if (typeof IntersectionObserver === "undefined") {
-      tryPlay();
-      return;
-    }
-
-    const observer = new IntersectionObserver(
+    const observer = typeof IntersectionObserver !== "undefined" ? new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting) {
-          tryPlay();
-        } else {
-          video.pause();
-        }
+        inView = entry.isIntersecting;
+        syncPlayback();
       },
-      { rootMargin: "200px 0px" }
-    );
-    observer.observe(video);
+      { rootMargin: "100px 0px" }
+    ) : null;
+    if (observer) observer.observe(video);
+    else { inView = true; syncPlayback(); }
+    preference.addEventListener("change", syncPlayback);
+    document.addEventListener("visibilitychange", syncPlayback);
 
-    return () => observer.disconnect();
-  }, []);
+    return () => {
+      observer?.disconnect();
+      preference.removeEventListener("change", syncPlayback);
+      document.removeEventListener("visibilitychange", syncPlayback);
+      video.pause();
+    };
+  }, [src]);
 
   if (failed) {
     return (
@@ -49,7 +55,6 @@ export function Film({ src, label, className }) {
       ref={ref}
       className={className}
       src={src}
-      autoPlay
       muted
       loop
       playsInline

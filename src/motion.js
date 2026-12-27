@@ -1,261 +1,164 @@
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import Lenis from "@studio-freight/lenis";
+const clamp = (value, min = 0, max = 1) => Math.min(max, Math.max(min, value));
+const setProgress = (node, property, value) => node?.style.setProperty(property, value.toFixed(4));
 
-gsap.registerPlugin(ScrollTrigger);
+// Use layout coordinates, excluding the transforms being animated.
+function layoutTop(node) {
+  let top = 0;
+  for (let current = node; current; current = current.offsetParent) top += current.offsetTop;
+  return top;
+}
 
-export function startMotion() {
-  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (reduce) return () => {};
+export function startScrollMotion() {
+  const root = document.documentElement;
+  const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const targets = [...document.querySelectorAll(".rise, .tech, .section-heading")];
+  const sections = [...document.querySelectorAll("main section")];
+  const rows = [...document.querySelectorAll(".toolkit-row")];
+  const cards = [...document.querySelectorAll(".project")];
+  const chapters = [...document.querySelectorAll(".chapters li")];
+  const chapterWrap = document.querySelector(".chapters-wrap");
+  const projectLinks = [...document.querySelectorAll(".work-index a")];
+  const progressBar = document.querySelector(".scroll-progress");
+  const geometry = new Map();
+  let observer;
+  let frame = 0;
+  let dirty = true;
+  let disposed = false;
+  let viewport = 1;
+  let maxScroll = 1;
+  let trackStart = 0;
+  let trackHeight = 1;
 
-  let lenis;
-  try {
-    lenis = new Lenis({
-      duration: 1.12,
-      smoothWheel: true,
-      wheelMultiplier: 0.92,
-      touchMultiplier: 1.05,
-    });
-  } catch (error) {
-    document.documentElement.classList.remove("motion");
-    console.error(error);
-    return () => {};
+  const reveal = (node) => {
+    node.classList.add("is-visible");
+    observer?.unobserve(node);
+  };
+
+  function measure() {
+    viewport = window.innerHeight || 1;
+    maxScroll = Math.max(1, root.scrollHeight - viewport);
+    for (const node of [...sections, ...rows, ...cards, ...chapters]) {
+      geometry.set(node, { top: layoutTop(node), height: node.offsetHeight });
+    }
+    const circles = chapters.map((chapter) => chapter.querySelector(":scope > span"));
+    if (circles.length) {
+      trackStart = layoutTop(circles[0]) + circles[0].offsetHeight / 2;
+      const last = circles.at(-1);
+      trackHeight = Math.max(1, layoutTop(last) + last.offsetHeight / 2 - trackStart);
+      chapterWrap.style.setProperty("--track-top", `${trackStart - layoutTop(chapterWrap)}px`);
+      chapterWrap.style.setProperty("--track-height", `${trackHeight}px`);
+    }
+    dirty = false;
   }
 
-  lenis.on("scroll", ScrollTrigger.update);
+  function update() {
+    frame = 0;
+    if (disposed) return;
+    if (dirty) measure();
+    const y = window.scrollY;
+    setProgress(progressBar, "--scroll-ratio", clamp(y / maxScroll));
 
-  const onTick = (time) => {
-    lenis.raf(time * 1000);
-  };
-  gsap.ticker.add(onTick);
-  gsap.ticker.lagSmoothing(0);
-
-  const onAnchor = (event) => {
-    const link = event.target.closest?.('a[href^="#"]');
-    if (!link) return;
-    const id = link.getAttribute("href");
-    if (!id || id.length < 2) return;
-    const target = document.querySelector(id);
-    if (!target) return;
-    event.preventDefault();
-    lenis.scrollTo(target, { offset: -76, duration: 1.15 });
-    if (history.pushState) history.pushState(null, "", id);
-  };
-  document.addEventListener("click", onAnchor);
-
-  const lockObserver = new MutationObserver(() => {
-    if (document.body.classList.contains("locked")) lenis.stop();
-    else lenis.start();
-  });
-  lockObserver.observe(document.body, { attributes: true, attributeFilter: ["class"] });
-
-  let onMove;
-  let onLeave;
-
-  const ctx = gsap.context(() => {
-    const hero = gsap.timeline({ defaults: { ease: "power3.out" }, delay: 0.28 });
-    hero
-      .fromTo(".hero .eyebrow", { y: 22, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6 })
-      .fromTo(
-        ".hero h1 span",
-        { y: 58, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.95, stagger: 0.1 },
-        "-=0.35"
-      )
-      .fromTo(".hero .lede", { y: 26, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7 }, "-=0.55")
-      .fromTo(".hero .actions", { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6 }, "-=0.45")
-      .fromTo(
-        ".hero .signals li",
-        { y: 14, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.45, stagger: 0.06 },
-        "-=0.4"
-      )
-      .fromTo(".scroll-ind", { opacity: 0 }, { opacity: 1, duration: 0.55 }, "-=0.2");
-
-    gsap.to(".hero-bg-video, .hero-bg .film-fallback", {
-      yPercent: 16,
-      scale: 1.14,
-      ease: "none",
-      scrollTrigger: {
-        trigger: ".hero",
-        start: "top top",
-        end: "bottom top",
-        scrub: true,
-      },
-    });
-
-    gsap.to(".hero-copy", {
-      y: -64,
-      opacity: 0.25,
-      ease: "none",
-      scrollTrigger: {
-        trigger: ".hero",
-        start: "center top",
-        end: "bottom top",
-        scrub: true,
-      },
-    });
-
-    gsap.utils
-      .toArray(".rise")
-      .filter((el) => !el.classList.contains("rise-media") && !el.classList.contains("project"))
-      .forEach((el) => {
-        gsap.fromTo(
-          el,
-          { y: 42, opacity: 0 },
-          {
-            y: 0,
-            opacity: 1,
-            duration: 0.9,
-            delay: el.classList.contains("delay") ? 0.12 : 0,
-            ease: "power3.out",
-            clearProps: "transform",
-            scrollTrigger: { trigger: el, start: "top 88%" },
-          }
-        );
-      });
-
-    gsap.utils.toArray(".rise-media").forEach((el) => {
-      const media = el.querySelector("img, video");
-      const tl = gsap.timeline({
-        scrollTrigger: { trigger: el, start: "top 86%" },
-      });
-      tl.fromTo(
-        el,
-        { y: 50, opacity: 0, clipPath: "inset(8% 6% 8% 6%)" },
-        {
-          y: 0,
-          opacity: 1,
-          clipPath: "inset(0% 0% 0% 0%)",
-          duration: 1.15,
-          ease: "power3.out",
-          clearProps: "transform",
-        }
-      );
-      if (media) {
-        tl.fromTo(
-          media,
-          { scale: 1.16 },
-          { scale: 1, duration: 1.35, ease: "power3.out", clearProps: "transform" },
-          0
-        );
+    let activeRow;
+    let rowDistance = Infinity;
+    for (const row of rows) {
+      const { top, height } = geometry.get(row);
+      const distance = Math.abs(top + height * 0.38 - y - viewport * 0.48);
+      if (top + height > y + viewport * 0.14 && top < y + viewport * 0.86 && distance < rowDistance) {
+        activeRow = row;
+        rowDistance = distance;
       }
+    }
+    rows.forEach((row) => row.classList.toggle("is-current", row === activeRow));
+
+    let activeCard;
+    let cardDistance = Infinity;
+    for (const card of cards) {
+      const { top, height } = geometry.get(card);
+      const distance = Math.abs(top + height / 2 - y - viewport / 2);
+      if (distance < cardDistance) {
+        activeCard = card;
+        cardDistance = distance;
+      }
+      if (!preference.matches) {
+        const p = clamp((y + viewport / 2 - top - height / 2) / (viewport * 0.75), -1, 1);
+        setProgress(card, "--card-p", p);
+        setProgress(card, "--card-focus", clamp(1 - Math.abs(p) * 0.85));
+      }
+    }
+    projectLinks.forEach((link) => {
+      if (link.hash === `#${activeCard?.id}`) link.setAttribute("aria-current", "location");
+      else link.removeAttribute("aria-current");
     });
 
-    gsap.utils.toArray(".project").forEach((el, index) => {
-      gsap.fromTo(
-        el,
-        { x: index % 2 === 0 ? -56 : 56, y: 32, opacity: 0 },
-        {
-          x: 0,
-          y: 0,
-          opacity: 1,
-          duration: 1.05,
-          ease: "power3.out",
-          clearProps: "transform",
-          scrollTrigger: { trigger: el, start: "top 84%" },
-        }
-      );
+    const trigger = y + viewport * 0.62;
+    setProgress(chapterWrap, "--journey-p", preference.matches ? 1 : clamp((trigger - trackStart) / trackHeight));
+    chapters.forEach((chapter) => {
+      chapter.classList.toggle("is-active", geometry.get(chapter).top + 47 <= trigger);
     });
 
-    const line = document.querySelector(".chapters-line");
-    if (line) {
-      gsap.fromTo(
-        line,
-        { scaleY: 0 },
-        {
-          scaleY: 1,
-          ease: "none",
-          scrollTrigger: {
-            trigger: ".chapters",
-            start: "top 72%",
-            end: "bottom 62%",
-            scrub: 0.55,
-          },
-        }
-      );
+    if (preference.matches) return;
+    for (const section of sections) {
+      const { top, height } = geometry.get(section);
+      const p = clamp((y + viewport - top) / (viewport + height));
+      switch (section.id) {
+        case "home": setProgress(section, "--hero-p", clamp((y - top) / (height * 0.9))); break;
+        case "profile": setProgress(section, "--profile-p", p); break;
+        case "expertise": setProgress(section, "--toolkit-p", clamp((y + viewport * 0.72 - top) / Math.max(1, height - viewport * 0.35))); break;
+        case "screen": setProgress(section, "--screen-p", p); break;
+      }
     }
+  }
 
-    gsap.fromTo(
-      ".env-media",
-      { opacity: 0.4 },
-      {
-        opacity: 1,
-        ease: "none",
-        scrollTrigger: {
-          trigger: ".environment",
-          start: "top 75%",
-          end: "top 25%",
-          scrub: true,
-        },
-      }
-    );
-
-    gsap.fromTo(
-      ".env-media video, .env-media .film-fallback",
-      { yPercent: -8, scale: 1.08 },
-      {
-        yPercent: 8,
-        scale: 1.14,
-        ease: "none",
-        scrollTrigger: {
-          trigger: ".environment",
-          start: "top bottom",
-          end: "bottom top",
-          scrub: true,
-        },
-      }
-    );
-
-    const bar = document.querySelector(".scroll-progress span");
-    if (bar) {
-      gsap.set(bar, { scaleX: 0, transformOrigin: "left center" });
-      gsap.to(bar, {
-        scaleX: 1,
-        ease: "none",
-        scrollTrigger: { start: 0, end: "max", scrub: 0.2 },
+  function schedule() {
+    if (!frame && !disposed) frame = requestAnimationFrame(update);
+  }
+  function refresh() {
+    dirty = true;
+    schedule();
+  }
+  function configure() {
+    observer?.disconnect();
+    root.classList.toggle("motion-ready", !preference.matches && "IntersectionObserver" in window);
+    if (preference.matches || !("IntersectionObserver" in window)) {
+      targets.forEach(reveal);
+    } else {
+      observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => { if (entry.isIntersecting) reveal(entry.target); });
+      }, { threshold: 0, rootMargin: "0px 0px -36px 0px" });
+      targets.forEach((target) => {
+        // Also reveal content above a restored scroll position.
+        if (layoutTop(target) < window.scrollY + window.innerHeight - 36) reveal(target);
+        else if (!target.classList.contains("is-visible")) observer.observe(target);
       });
     }
-
-    const nav = document.querySelector(".nav");
-    if (nav) {
-      ScrollTrigger.create({
-        start: 80,
-        end: "max",
-        onUpdate: (self) => {
-          const hide = self.direction === 1 && self.scroll() > 520;
-          nav.classList.toggle("is-hidden", hide);
-        },
-      });
+    refresh();
+  }
+  function onFocus(event) {
+    for (const target of targets) {
+      if (target.contains(event.target)) reveal(target);
     }
+  }
 
-    const glow = document.querySelector(".pointer-glow");
-    if (glow && window.matchMedia("(pointer: fine)").matches) {
-      const xTo = gsap.quickTo(glow, "x", { duration: 0.7, ease: "power3.out" });
-      const yTo = gsap.quickTo(glow, "y", { duration: 0.7, ease: "power3.out" });
-      onMove = (event) => {
-        glow.classList.add("is-on");
-        xTo(event.clientX);
-        yTo(event.clientY);
-      };
-      onLeave = () => glow.classList.remove("is-on");
-      window.addEventListener("pointermove", onMove);
-      document.addEventListener("pointerleave", onLeave);
-    }
-  });
-
-  const refresh = () => ScrollTrigger.refresh();
-  window.addEventListener("load", refresh);
-  requestAnimationFrame(refresh);
+  configure();
+  const resizeObserver = typeof ResizeObserver !== "undefined" ? new ResizeObserver(refresh) : null;
+  resizeObserver?.observe(document.body);
+  document.fonts?.ready.then(() => { if (!disposed) refresh(); });
+  preference.addEventListener("change", configure);
+  window.addEventListener("scroll", schedule, { passive: true });
+  window.addEventListener("resize", refresh);
+  window.addEventListener("pageshow", refresh);
+  document.addEventListener("focusin", onFocus);
 
   return () => {
-    window.removeEventListener("load", refresh);
-    if (onMove) window.removeEventListener("pointermove", onMove);
-    if (onLeave) document.removeEventListener("pointerleave", onLeave);
-    document.removeEventListener("click", onAnchor);
-    lockObserver.disconnect();
-    ctx.revert();
-    gsap.ticker.remove(onTick);
-    lenis.destroy();
+    disposed = true;
+    observer?.disconnect();
+    resizeObserver?.disconnect();
+    cancelAnimationFrame(frame);
+    preference.removeEventListener("change", configure);
+    window.removeEventListener("scroll", schedule);
+    window.removeEventListener("resize", refresh);
+    window.removeEventListener("pageshow", refresh);
+    document.removeEventListener("focusin", onFocus);
+    root.classList.remove("motion-ready");
   };
 }

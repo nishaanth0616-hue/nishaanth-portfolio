@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 
-const clamp = (value, min = 0, max = 1) => Math.min(max, Math.max(min, value));
+import { startScrollMotion } from "./motion";
 
 export function useInView(threshold = 0.08) {
   const ref = useRef(null);
@@ -9,6 +9,10 @@ export function useInView(threshold = 0.08) {
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
+    if (!("IntersectionObserver" in window)) {
+      setShown(true);
+      return;
+    }
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
@@ -71,183 +75,12 @@ export function useActiveSection(ids) {
 }
 
 export function useScrollAnimations() {
-  useEffect(() => {
-    const root = document.documentElement;
-    const revealTargets = Array.from(
-      document.querySelectorAll(".rise, .statements article, .tech, .project, .chapters li")
-    );
-    const hero = document.getElementById("home");
-    const profile = document.getElementById("profile");
-    const expertise = document.getElementById("expertise");
-    const screen = document.getElementById("screen");
-    const journey = document.getElementById("journey");
-    const toolkitRows = Array.from(document.querySelectorAll(".toolkit-row"));
-    const projectCards = Array.from(document.querySelectorAll(".project"));
-    const chaptersList = document.querySelector(".chapters");
-    const chapters = Array.from(document.querySelectorAll(".chapters li"));
-
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduce) {
-      revealTargets.forEach((el) => el.classList.add("is-visible"));
-      chapters.forEach((el) => el.classList.add("is-active"));
-      toolkitRows.forEach((el) => el.classList.add("is-current"));
-      root.style.setProperty("--scroll-progress", "100%");
-      root.style.setProperty("--scroll-ratio", "1");
-      root.style.setProperty("--hero-p", "0");
-      root.style.setProperty("--profile-p", "0.5");
-      root.style.setProperty("--toolkit-p", "1");
-      root.style.setProperty("--screen-p", "0.5");
-      root.style.setProperty("--journey-p", "1");
-      projectCards.forEach((card) => {
-        card.style.setProperty("--card-p", "0");
-        card.style.setProperty("--card-focus", "1");
-      });
-      return;
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          entry.target.classList.add("is-visible");
-          observer.unobserve(entry.target);
-        });
-      },
-      { threshold: 0.04, rootMargin: "0px 0px -24px 0px" }
-    );
-
-    revealTargets.forEach((el) => observer.observe(el));
-
-    const revealVisibleNow = () => {
-      const limit = window.innerHeight * 0.96;
-      for (const el of revealTargets) {
-        if (el.classList.contains("is-visible")) continue;
-        if (el.getBoundingClientRect().top <= limit) {
-          el.classList.add("is-visible");
-          observer.unobserve(el);
-        }
-      }
-    };
-
-    let frame = 0;
-    const update = () => {
-      frame = 0;
-      const vh = window.innerHeight || 1;
-      const maxScroll = Math.max(0, document.documentElement.scrollHeight - vh);
-      const ratio = maxScroll > 0 ? clamp(window.scrollY / maxScroll) : 0;
-
-      root.style.setProperty("--scroll-ratio", ratio.toFixed(4));
-      root.style.setProperty("--scroll-progress", `${(ratio * 100).toFixed(2)}%`);
-
-      if (hero) {
-        const r = hero.getBoundingClientRect();
-        const heroP = clamp(-r.top / Math.max(1, r.height * 0.9));
-        root.style.setProperty("--hero-p", heroP.toFixed(4));
-      }
-
-      if (profile) {
-        const r = profile.getBoundingClientRect();
-        const profileP = clamp((vh - r.top) / Math.max(1, vh + r.height));
-        root.style.setProperty("--profile-p", profileP.toFixed(4));
-      }
-
-      if (expertise) {
-        const r = expertise.getBoundingClientRect();
-        const start = vh * 0.72;
-        const toolkitP = clamp((start - r.top) / Math.max(1, r.height - vh * 0.35));
-        root.style.setProperty("--toolkit-p", toolkitP.toFixed(4));
-      }
-
-      const focusY = vh * 0.48;
-      let activeRow = null;
-      let minDist = Infinity;
-      for (const row of toolkitRows) {
-        const r = row.getBoundingClientRect();
-        if (r.bottom > vh * 0.14 && r.top < vh * 0.86) {
-          const dist = Math.abs(r.top + r.height * 0.38 - focusY);
-          if (dist < minDist) {
-            minDist = dist;
-            activeRow = row;
-          }
-        }
-      }
-      for (const row of toolkitRows) {
-        row.classList.toggle("is-current", row === activeRow);
-      }
-
-      if (screen) {
-        const r = screen.getBoundingClientRect();
-        const screenP = clamp((vh - r.top) / Math.max(1, vh + r.height));
-        root.style.setProperty("--screen-p", screenP.toFixed(4));
-      }
-
-      for (const card of projectCards) {
-        const r = card.getBoundingClientRect();
-        const center = r.top + r.height / 2;
-        const cardP = clamp((vh / 2 - center) / Math.max(1, vh * 0.75), -1, 1);
-        const focus = clamp(1 - Math.abs(cardP) * 0.85);
-        card.style.setProperty("--card-p", cardP.toFixed(4));
-        card.style.setProperty("--card-focus", focus.toFixed(4));
-      }
-
-      if (chaptersList && chapters.length) {
-        const listRect = chaptersList.getBoundingClientRect();
-        const firstCircle = chapters[0].querySelector(":scope > span");
-        const lastCircle = chapters[chapters.length - 1].querySelector(":scope > span");
-        const firstTopLocal = firstCircle
-          ? chapters[0].offsetTop + firstCircle.offsetTop + firstCircle.offsetHeight / 2
-          : 47;
-        const lastTopLocal = lastCircle
-          ? chapters[chapters.length - 1].offsetTop + lastCircle.offsetTop + lastCircle.offsetHeight / 2
-          : Math.max(firstTopLocal + 1, chaptersList.offsetHeight - 47);
-        const trackSpan = Math.max(1, lastTopLocal - firstTopLocal);
-        const wrap = chaptersList.parentElement;
-        if (wrap) {
-          wrap.style.setProperty("--track-top", `${firstTopLocal.toFixed(1)}px`);
-          wrap.style.setProperty("--track-height", `${trackSpan.toFixed(1)}px`);
-        }
-
-        const firstY = listRect.top + firstTopLocal;
-        const triggerY = vh * 0.62;
-        const journeyP = clamp((triggerY - firstY) / trackSpan);
-        root.style.setProperty("--journey-p", journeyP.toFixed(4));
-        if (journey) journey.style.setProperty("--journey-p", journeyP.toFixed(4));
-
-        chapters.forEach((chapter) => {
-          const circle = chapter.querySelector(":scope > span");
-          const cyLocal = circle
-            ? chapter.offsetTop + circle.offsetTop + circle.offsetHeight / 2
-            : chapter.offsetTop + 47;
-          chapter.classList.toggle("is-active", listRect.top + cyLocal <= triggerY);
-        });
-      }
-
-      revealVisibleNow();
-    };
-
-    const onScroll = () => {
-      if (frame) return;
-      frame = requestAnimationFrame(update);
-    };
-
-    update();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-
-    return () => {
-      observer.disconnect();
-      if (frame) cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-    };
-  }, []);
+  useEffect(() => startScrollMotion(), []);
 }
-
 export function useInteractivePointer() {
   useEffect(() => {
-    const fine = window.matchMedia("(pointer: fine)").matches;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!fine || reduce) return;
+    const fine = window.matchMedia("(pointer: fine)");
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
 
     const spotSelector = ".statements article, .tech, .project, .note";
     const tiltSelector = ".project, .workspace";
@@ -315,12 +148,16 @@ export function useInteractivePointer() {
     };
 
     const onMove = (event) => {
+      if (!fine.matches || reduce.matches) return;
       lastEvent = event;
       if (frame) return;
       frame = requestAnimationFrame(process);
     };
 
     const onLeave = () => {
+      if (frame) cancelAnimationFrame(frame);
+      frame = 0;
+      lastEvent = null;
       if (activeSpot) activeSpot.classList.remove("is-spotted");
       resetTilt(activeTilt);
       resetMag(activeMag);
@@ -331,11 +168,17 @@ export function useInteractivePointer() {
 
     document.addEventListener("pointermove", onMove, { passive: true });
     document.addEventListener("pointerleave", onLeave);
+    window.addEventListener("blur", onLeave);
+    reduce.addEventListener("change", onLeave);
+    fine.addEventListener("change", onLeave);
 
     return () => {
       if (frame) cancelAnimationFrame(frame);
       document.removeEventListener("pointermove", onMove);
       document.removeEventListener("pointerleave", onLeave);
+      window.removeEventListener("blur", onLeave);
+      reduce.removeEventListener("change", onLeave);
+      fine.removeEventListener("change", onLeave);
       onLeave();
     };
   }, []);
