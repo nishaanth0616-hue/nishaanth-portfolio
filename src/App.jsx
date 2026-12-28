@@ -157,10 +157,9 @@ function Hero() {
   <span>Creating Possibilities.</span>
 </h1>
 <p className="lede reveal d3">
-  I'm Nishaanth, a Web Developer and Full Stack Developer
-  based in Coimbatore, Tamil Nadu. Passionate about
-  building modern websites, scalable web applications
-  and innovative digital solutions.
+  I'm Nishaanth G, a Web Developer and Full Stack Developer
+  based in Coimbatore, Tamil Nadu, India. I build modern
+  websites, scalable web applications and innovative digital solutions.
 </p>
           <div className="actions reveal d4">
             <a className="btn btn-primary" href="#work">
@@ -193,7 +192,7 @@ function Profile() {
       <div className="profile-grid">
         <div className="rise">
           <p className="kicker">01 — The Person</p>
-          <AnimatedHeading id="profile-title">More than lines of code.</AnimatedHeading>
+          <AnimatedHeading id="profile-title">About Nishaanth G.</AnimatedHeading>
           <div className="prose">
             {profile.map((paragraph) => (
               <p key={paragraph}>{paragraph}</p>
@@ -304,8 +303,8 @@ function Work() {
         <div className="section-intro-grid">
           <AnimatedHeading>Built, tested, experienced.</AnimatedHeading>
           <p className="lede rise delay">
-            A collection of applications and experiments that reflect my interests in technology
-            and development.
+            Explore my web development projects, full stack applications and technology
+            experiments.
           </p>
         </div>
         <div className="work-index">
@@ -339,7 +338,7 @@ function Journey() {
           <p className="kicker">05 — Journey</p>
           <AnimatedHeading>A path made of experiments.</AnimatedHeading>
           <p className="lede">
-            I'm Nishaanth, a 2nd-year B.E. CSE student at KPR Institute of Engineering and
+            I'm Nishaanth G, a 2nd-year B.E. CSE student and developer at KPR Institute of Engineering and
             Technology in Coimbatore — building applications, exploring AI, and learning through
             internships, hackathons, and real-world projects.
           </p>
@@ -445,7 +444,7 @@ function Footer() {
         <a className="logo" href="#home">
           NISHAANTH
         </a>
-        <p>Developer &amp; Technology Enthusiast</p>
+        <p>Nishaanth G | Web &amp; Full Stack Developer</p>
         <a href="#home">Back to top</a>
       </div>
     </footer>
