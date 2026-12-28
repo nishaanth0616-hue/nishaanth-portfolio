@@ -157,7 +157,7 @@ function Hero() {
   <span>Creating Possibilities.</span>
 </h1>
 <p className="lede reveal d3">
-  I'm Nishaanth G, a Web Developer and Full Stack Developer
+  I'm Nishaanth Gokulakrishnan (Nishaanth G), a Web Developer and Full Stack Developer
   based in Coimbatore, Tamil Nadu, India. I build modern
   websites, scalable web applications and innovative digital solutions.
 </p>
@@ -192,7 +192,7 @@ function Profile() {
       <div className="profile-grid">
         <div className="rise">
           <p className="kicker">01 — The Person</p>
-          <AnimatedHeading id="profile-title">About Nishaanth G.</AnimatedHeading>
+          <AnimatedHeading id="profile-title">About Nishaanth Gokulakrishnan.</AnimatedHeading>
           <div className="prose">
             {profile.map((paragraph) => (
               <p key={paragraph}>{paragraph}</p>
@@ -338,8 +338,8 @@ function Journey() {
           <p className="kicker">05 — Journey</p>
           <AnimatedHeading>A path made of experiments.</AnimatedHeading>
           <p className="lede">
-            I'm Nishaanth G, a 2nd-year B.E. CSE student and developer at KPR Institute of Engineering and
-            Technology in Coimbatore — building applications, exploring AI, and learning through
+            I'm Nishaanth G, a 2nd-year B.E. CSE student at KPR Institute of Engineering and
+            Technology in Coimbatore — pursuing web and full stack development, exploring AI, and learning through
             internships, hackathons, and real-world projects.
           </p>
         </div>
@@ -444,7 +444,7 @@ function Footer() {
         <a className="logo" href="#home">
           NISHAANTH
         </a>
-        <p>Nishaanth G | Web &amp; Full Stack Developer</p>
+        <p>Nishaanth Gokulakrishnan | Web &amp; Full Stack Developer</p>
         <a href="#home">Back to top</a>
       </div>
     </footer>
