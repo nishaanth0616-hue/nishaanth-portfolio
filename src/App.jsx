@@ -149,14 +149,19 @@ function Hero() {
       </div>
       <div className="wrap">
         <div className="hero-copy">
-          <p className="eyebrow reveal d1">Curiosity turns ideas into possibilities.</p>
-          <h1 className="reveal d2">
-            <span>Not Just Building.</span>
-            <span>Creating Possibilities.</span>
-          </h1>
-          <p className="lede reveal d3">
-            Exploring technology, developing solutions and bringing digital ideas to life.
-          </p>
+          <p className="eyebrow reveal d1">
+  Web Developer & Full Stack Developer in Coimbatore
+</p>
+<h1 className="reveal d2">
+  <span>Not Just Building.</span>
+  <span>Creating Possibilities.</span>
+</h1>
+<p className="lede reveal d3">
+  I'm Nishaanth, a Web Developer and Full Stack Developer
+  based in Coimbatore, Tamil Nadu. Passionate about
+  building modern websites, scalable web applications
+  and innovative digital solutions.
+</p>
           <div className="actions reveal d4">
             <a className="btn btn-primary" href="#work">
               Discover My Work <span aria-hidden="true">↗</span>
