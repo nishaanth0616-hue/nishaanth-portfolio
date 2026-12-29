@@ -177,7 +177,7 @@ function Hero() {
         </div>
       </div>
       <div className="hero-caption" aria-hidden="true">
-        <span>Developer &amp; technology enthusiast</span>
+        <span>Web &amp; Full Stack Developer</span>
         <span>Based in Coimbatore, India</span>
       </div>
     </section>

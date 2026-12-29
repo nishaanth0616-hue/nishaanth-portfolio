@@ -6,7 +6,7 @@ export const contact = {
 };
 
 export const profile = [
-  "I'm a second-year B.E. Computer Science and Engineering student at KPR Institute of Engineering and Technology, based in Coimbatore.",
+  "I'm Nishaanth Gokulakrishnan, also known as Nishaanth G, a second-year B.E. Computer Science and Engineering student at KPR Institute of Engineering and Technology, based in Coimbatore.",
   "My interests span programming, web and mobile application development, databases, cloud, and artificial intelligence. I enjoy understanding how things work, testing different approaches, and building projects that challenge what I know.",
   "Through internships, hackathons, and paper presentations, every project is another opportunity to turn ideas into practical, working products.",
 ];
