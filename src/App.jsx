@@ -157,7 +157,7 @@ function Hero() {
   <span>Creating Possibilities.</span>
 </h1>
 <p className="lede reveal d3">
-  I'm Nishaanth Gokulakrishnan (Nishaanth G), a Web Developer and Full Stack Developer
+  I'm Nishaanth Gokulakrishnan, a Web Developer and Full Stack Developer
   based in Coimbatore, Tamil Nadu, India. I build modern
   websites, scalable web applications and innovative digital solutions.
 </p>
